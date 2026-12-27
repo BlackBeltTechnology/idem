@@ -1,7 +1,7 @@
 import { addDays, differenceInDays, differenceInSeconds, parseISO, subDays } from 'date-fns';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { type EvalExpr, compare, createEvalExpr } from './evaluate';
-import { parseLocalDateAsUTC } from './utils/datetime';
+import { parseLocalDate } from './utils/datetime';
 
 interface Product {
   productId: number;
@@ -33,7 +33,7 @@ const ctx = {
     items: [1, 2, 3],
     itemsForAvg: [1, 2, 4], // avg = 2.333...
     strings: ['c', 'a', 'b'],
-    startDate: parseLocalDateAsUTC('2025-06-15'),
+    startDate: parseLocalDate('2025-06-15'),
     name: 'Idem Language',
     maybeNull: null,
     products: [
@@ -220,9 +220,9 @@ describe('IdemEvaluator', () => {
     });
 
     it('handles temporal literals and functions', () => {
-      expect(evalExpr('`2023-12-31`')).toEqual(parseLocalDateAsUTC('2023-12-31'));
+      expect(evalExpr('`2023-12-31`')).toEqual(parseLocalDate('2023-12-31'));
       const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
+      today.setHours(0, 0, 0, 0);
       expect(evalExpr('today')).toEqual(today);
       expect(evalExpr('yesterday')).toEqual(subDays(today, 1));
       expect(evalExpr('tomorrow')).toEqual(addDays(today, 1));
