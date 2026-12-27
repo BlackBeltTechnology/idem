@@ -47,6 +47,11 @@
     "access": "public"
   },
   "license": "EPL-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlackBeltTechnology/idem.git",
+    "directory": "src/main/resources/hu/blackbelt/idem"
+  },
   "files": [
     "dist",
     "LICENSE.txt",
