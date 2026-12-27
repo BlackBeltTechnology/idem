@@ -1,7 +1,7 @@
 import type { ASTNode } from '~/types/ast';
 import { dispatch } from './functional-dispatcher';
 import { expressionToAst } from './parse';
-import { parseLocalDateAsUTC } from './utils/datetime';
+import { parseLocalDate, startOfLocalDay } from './utils/datetime';
 
 export interface Self {
   // biome-ignore lint/suspicious/noExplicitAny: this is fine
@@ -76,7 +76,7 @@ export function evaluate(node: ASTNode, ctx: EvalContext): unknown {
     case 'Null':
       return null;
     case 'Date':
-      return parseLocalDateAsUTC(node.value as string);
+      return parseLocalDate(node.value as string);
     case 'Timestamp':
       return ctx.dateFunctions.parseISO(node.value as string);
     case 'Time': {
@@ -85,21 +85,13 @@ export function evaluate(node: ASTNode, ctx: EvalContext): unknown {
       d.setUTCHours(Number(h), Number(m), Number(s || 0));
       return d;
     }
-    case 'Today': {
-      const d = new Date();
-      d.setUTCHours(0, 0, 0, 0);
-      return d;
-    }
-    case 'Yesterday': {
-      const d = new Date();
-      d.setUTCHours(0, 0, 0, 0);
-      return ctx.dateFunctions.subDays(d, 1);
-    }
-    case 'Tomorrow': {
-      const d = new Date();
-      d.setUTCHours(0, 0, 0, 0);
-      return ctx.dateFunctions.addDays(d, 1);
-    }
+    case 'Today':
+      return startOfLocalDay(new Date());
+    // The neighbouring day has a different first hour if DST starts at midnight
+    case 'Yesterday':
+      return startOfLocalDay(ctx.dateFunctions.subDays(startOfLocalDay(new Date()), 1));
+    case 'Tomorrow':
+      return startOfLocalDay(ctx.dateFunctions.addDays(startOfLocalDay(new Date()), 1));
 
     case 'Self':
       return ctx.self;

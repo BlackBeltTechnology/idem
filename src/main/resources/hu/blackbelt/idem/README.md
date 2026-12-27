@@ -63,6 +63,14 @@ const result2 = evalExpr('2 in self.items', context);
 console.log(result2); // Output: true
 ```
 
+### Dates
+
+Date literals (`` `2026-07-15` ``), `today`, `yesterday` and `tomorrow` are calendar days, evaluated as midnight in the
+local time zone. Date values in the context have to be local midnight too, for example `new Date(2026, 6, 15)` or
+`parseISO('2026-07-15')`. Do not use `new Date('2026-07-15')`, because it is midnight in UTC.
+
+`difference` returns days if both values are local midnight, and seconds otherwise.
+
 The `evalExpr` function has an optional `T` generic type, but keep in mind, that
 whatever generic type we provide to the function, the result is **never** guaranteed!
 

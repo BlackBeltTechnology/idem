@@ -1,6 +1,7 @@
 import { compare, evaluate, toBoolean } from './evaluate';
 import type { EvalContext } from './evaluate';
 import type { ASTNode } from './types/ast';
+import { isLocalDay } from './utils/datetime';
 
 // biome-ignore lint/suspicious/noExplicitAny: this is fine
 type IdemFunction = (target: any, args: ASTNode[], ctx: EvalContext) => any;
@@ -62,15 +63,8 @@ const FUNCTIONS: Record<string, IdemFunction> = {
   difference: (target, args, ctx) => {
     const right = evaluate(args[0], ctx);
     if (target instanceof Date && right instanceof Date) {
-      // Check if both are dates without time (midnight UTC)
-      if (
-        target.getUTCHours() === 0 &&
-        target.getUTCMinutes() === 0 &&
-        target.getUTCSeconds() === 0 &&
-        right.getUTCHours() === 0 &&
-        right.getUTCMinutes() === 0 &&
-        right.getUTCSeconds() === 0
-      ) {
+      // Check if both are dates without time (local midnight)
+      if (isLocalDay(target) && isLocalDay(right)) {
         return ctx.dateFunctions.differenceInDays(target, right);
       }
       return ctx.dateFunctions.differenceInSeconds(target, right);
